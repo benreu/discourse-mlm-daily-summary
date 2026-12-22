@@ -6,10 +6,16 @@
 
 enabled_site_setting :mlm_daily_summary_enabled
 
-DiscoursePluginRegistry.serialized_current_user_fields << "user_mlm_daily_summary_enabled"
-
-load File.expand_path('../lib/discourse_mlm_daily_summary/engine.rb', __FILE__)
+require_relative "lib/discourse_mlm_daily_summary/engine"
 
 after_initialize do
-  register_editable_user_custom_field :user_mlm_daily_summary_enabled
+  field = "user_mlm_daily_summary_enabled"
+  register_user_custom_field_type(field, :boolean)
+  register_editable_user_custom_field(field)
+  DiscoursePluginRegistry.serialized_current_user_fields << field
+
+  # Preserve the original top-level attribute without writing during serialization.
+  add_to_serializer(:user, :user_mlm_daily_summary_enabled, respect_plugin_enabled: false) do
+    object.custom_fields[field] || false
+  end
 end

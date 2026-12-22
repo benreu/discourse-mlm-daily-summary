@@ -4,8 +4,6 @@ module DiscourseMlmDailySummary
 
     config.after_initialize do
 
-      User.register_custom_field_type('user_mlm_daily_summary_enabled', :boolean)
-
       require_dependency 'user_notifications'
       class ::UserNotifications
 
@@ -51,19 +49,6 @@ module DiscourseMlmDailySummary
           }
 
           apply_notification_styles(build_email(@user.email, opts))
-        end
-      end
-
-      require_dependency 'user_serializer'
-      class ::UserSerializer
-        attributes :user_mlm_daily_summary_enabled
-
-        def user_mlm_daily_summary_enabled
-          if !object.custom_fields["user_mlm_daily_summary_enabled"]
-            object.custom_fields["user_mlm_daily_summary_enabled"] = false
-            object.save
-          end
-          object.custom_fields["user_mlm_daily_summary_enabled"]
         end
       end
 
